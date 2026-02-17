@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <title>Flashcards</title>
+
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=SN+Pro">
+        <style>
+            #card {
+                position: absolute;
+                margin: 0;
+                left: 20%;
+                top: 15%;
+                width: 60%;
+                height: 70%;
+
+                border: 2px solid whitesmoke;
+
+                text-align: center;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                font-size: 50px;
+                font-family: "SN Pro", sans-serif;
+            }
+        </style>
+    </head>
+    <body>
+        <span id="on"></span>
+        <br>
+        <button id="guess">Guess</button>
+        <div id="card"><span id="text"></span></div>
+        <script id="cards" type="text/plain">
+Ammonium = NH4 1+ = NH4 +1 = NH4 1
+Nitrate = NO3 1- = NO3 -1
+Hydroxide = OH 1- = OH -1
+Sulfate = SO4 2- = SO4 -2
+Carbonate = CO3 2- = CO3 -2
+Acetate = C2H3O2 1- = C2H3O2 -1
+Phosphate = PO4 3- = PO4 -3
+Permanganate = MnO4 1- = MnO4 -1
+Chlorate = ClO3 1- = ClO3 -1
+Chromate = CrO4 2- = CrO4 -2
+        </script>
+        <script>
+            const div = document.getElementById("card"),
+                text = document.getElementById("text"),
+                on = document.getElementById("on"),
+                guess = document.getElementById("guess");
+            
+            const cards = document.getElementById("cards")
+                                .textContent.trim()
+                                .split("\n").map(s => s.trim().split("=").map(el => el.trim()))
+                                .sort(() => Math.random() - 0.5);
+
+            let index = 0, flipped = false;
+            let int = null;
+
+            on.innerText = `1/${cards.length}`;
+            text.innerText = cards[index][flipped ? 1 : 0];
+
+            const normalize = (s) => s.toLowerCase().replace(" ", "");
+            guess.addEventListener("click", () => {
+                if (cards[index].slice(1).map(s => normalize(s)).includes(normalize(window.prompt("Enter Guess:")))) alert("Correct!");
+                else alert("Incorrect");
+            });
+            
+            function flip() {
+                if (int != null) return;
+                flipped = !flipped;
+
+                guess.disabled = flipped;
+
+                const half = 50, full = half * 2;
+                let i = 0;
+                int = setInterval(() => {
+                    if (i == half) {
+                        text.innerText = cards[index][flipped ? 1 : 0];
+                        text.style.rotate = "x 180deg";
+                    }
+                    else if (i == full) {
+                        div.style.rotate = "";
+                        text.style.rotate = "";
+                        clearInterval(int);
+                        int = null;
+                        return;
+                    }
+
+                    div.style.rotate = "x " + (i / full * -180) + "deg";
+
+                    i++;
+                }, 1);
+
+                return;
+            }
+
+            div.addEventListener("click", () => flip());
+
+            function go(left) {
+                if (left) {
+                    if (index > 0) index--;
+                    else index = cards.length - 1;
+                }
+                else {
+                    if (index < cards.length - 1) index++;
+                    else index = 0;
+                }
+
+                flipped = false;
+                guess.disabled = false;
+
+                if (int != null) {
+                    div.style.rotate = "";
+                    text.style.rotate = "";
+                    clearInterval(int);
+                    int = null;
+                }
+
+                text.innerText = cards[index][flipped ? 1 : 0];
+                on.innerText = `${index + 1}/${cards.length}`;
+            }
+
+            let startX = -1;
+            window.addEventListener("touchstart", (ev) => startX = ev.changedTouches[0].clientX);
+            window.addEventListener("touchend", (ev) => {
+                const delta = ev.changedTouches[0].clientX - startX;
+                if (Math.abs(delta) < 20) return;
+
+                go(delta > 0);
+            });
+
+            window.addEventListener("keydown", (ev) => {
+                if (ev.code === "Space") {
+                    flip();
+                }
+                else if (ev.code == "ArrowLeft") {
+                    go(true);
+                }
+                else if (ev.code == "ArrowRight") {
+                    go(false);
+                }
+            });
+        </script>
+    </body>
+</html>
